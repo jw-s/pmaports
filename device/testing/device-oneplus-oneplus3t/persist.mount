@@ -1,0 +1,9 @@
+[Unit]
+Description=OnePlus persist partition (read-only, for the sensors registry)
+
+[Mount]
+What=/dev/disk/by-partlabel/persist
+Where=/persist
+Type=ext4
+# noload: never replay the journal, so the partition is never written
+Options=ro,noload,nosuid,nodev,noexec

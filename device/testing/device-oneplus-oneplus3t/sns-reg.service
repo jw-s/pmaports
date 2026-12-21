@@ -1,0 +1,15 @@
+[Unit]
+Description=Load the Qualcomm sensors registry driver once persist is mounted
+# qcom_sns_reg reads qcom/sensors/sns.reg-oneplus,oneplus3t at probe time. That
+# file is a symlink into /persist (per-device calibration), so the module is
+# blacklisted from udev autoload and loaded here, after the mount.
+Requires=persist.mount
+After=persist.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/modprobe qcom_sns_reg
+
+[Install]
+WantedBy=multi-user.target
