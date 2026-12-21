@@ -3,7 +3,7 @@ maintainer=""
 pkgname=device-oneplus-oneplus3t
 pkgdesc="OnePlus 3T"
 pkgver=6
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -29,6 +29,8 @@ source="
 	phoc.ini
 	10-local-powersave.rules
 	gpu-nobin.sh
+	ucm/HiFi.conf
+	ucm/oneplus3t.conf
 	"
 
 build() {
@@ -42,6 +44,14 @@ package() {
 		-t "$pkgdir"/usr/lib/udev/rules.d
 	install -D -m644 "$srcdir"/gpu-nobin.sh \
 		-t "$pkgdir"/etc/profile.d
+
+	# ALSA UCM: card driver apq8096, longname OnePlus3 (sound node model)
+	install -Dm644 -t "$pkgdir"/usr/share/alsa/ucm2/OnePlus/oneplus3t \
+		"$srcdir"/HiFi.conf \
+		"$srcdir"/oneplus3t.conf
+	mkdir -p "$pkgdir"/usr/share/alsa/ucm2/conf.d/apq8096
+	ln -s /usr/share/alsa/ucm2/OnePlus/oneplus3t/oneplus3t.conf \
+		"$pkgdir"/usr/share/alsa/ucm2/conf.d/apq8096/OnePlus3.conf
 }
 
 nonfree_firmware() {
@@ -89,4 +99,6 @@ cc0bbb074d5ca73910673b571546715d6cdf0195526ee7b873f1795c0181ca62b650ab9899d70b3e
 38409d4ce48db4624539dbfd695d3c6e1596a29fd7c3004a41368b28cba646495d05360420ad728f82c63d6ddeeca71d09944df06ebaca120aedd9cc2b436eb3  phoc.ini
 c87ec170b7fcdbe37c27d389fe2aa8f9c25b76beeb02ea7f5958fe3daaeb6e55cfc4fc970c80571da9aea0316677dc12cbb23f4d3b14ff5215def03a7637f8e9  10-local-powersave.rules
 4d9908ea8d0a497133df155a9b263fcf793eaec4b23fd11604503c2d9126d2ed2e51e746e24f8daa4d35ae182bfb0690cff62a3c398684c0ed79afcd658fe009  gpu-nobin.sh
+7ac5ecc7594ea5ba0c5b0ec2ac480e2ad6b3cb78125b93f3f797166a64fc7e7ec0aa78d141aa3d27f156ac4af082c12a8f447a377e50ce683a36ecaa6f3d6c4c  HiFi.conf
+1c877e2e9af2ec45f249574a3624a3603e1665a907278b76f4598f4ba112d2cb147bc79b10015ca281f7877418480dcd06e542d5f443436ea92a358f87b8e221  oneplus3t.conf
 "
