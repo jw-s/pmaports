@@ -17,8 +17,9 @@ depends="
 	polkit
 	"
 depends_dev="libmm-glib=$pkgver-r$pkgrel"
+# $depends_dev (libmm-glib) is built here; pmbootstrap cannot install
+# the not-yet-built pinned subpackage, so it is left out of makedepends.
 makedepends="
-	$depends_dev
 	bash-completion-dev
 	dbus-dev
 	elogind-dev
