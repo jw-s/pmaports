@@ -1,0 +1,49 @@
+--- a/src/mm-port-qmi.c
++++ b/src/mm-port-qmi.c
+@@ -1264,6 +1264,31 @@
+     QmiWdaDataAggregationProtocol wda_dap;
+ } DataFormatCombination;
+ 
++/* The ipa driver says in sysfs which MAP checksum offload its endpoints
++ * are set up for. Asking the modem for QMAPv4/v5 when they are set up for
++ * plain MAP makes the modem expect checksum headers the AP never sends, and
++ * the uplink silently stalls (seen on IPA v2.5, MSM8996). */
++static gboolean
++ipa_supports_dap (MMPortQmi                     *self,
++                  QmiWdaDataAggregationProtocol  dap)
++{
++    g_autofree gchar *tx_sysfs_path = NULL;
++    g_autofree gchar *tx_sysfs_str = NULL;
++    const gchar      *wanted;
++
++    if (dap == QMI_WDA_DATA_AGGREGATION_PROTOCOL_QMAPV4)
++        wanted = "MAPv4";
++    else if (dap == QMI_WDA_DATA_AGGREGATION_PROTOCOL_QMAPV5)
++        wanted = "MAPv5";
++    else
++        return TRUE;
++
++    tx_sysfs_path = g_build_filename (self->priv->net_sysfs_path, "device", "feature", "tx_offload", NULL);
++    if (!g_file_get_contents (tx_sysfs_path, &tx_sysfs_str, NULL, NULL) || !tx_sysfs_str)
++        return TRUE; /* no sysfs info: keep the old behaviour */
++    return g_str_has_prefix (tx_sysfs_str, wanted);
++}
++
+ static const DataFormatCombination data_format_combinations[] = {
+     { MM_PORT_QMI_KERNEL_DATA_MODE_MUX_RMNET,   QMI_WDA_LINK_LAYER_PROTOCOL_RAW_IP, QMI_WDA_DATA_AGGREGATION_PROTOCOL_QMAPV5   },
+     { MM_PORT_QMI_KERNEL_DATA_MODE_MUX_RMNET,   QMI_WDA_LINK_LAYER_PROTOCOL_RAW_IP, QMI_WDA_DATA_AGGREGATION_PROTOCOL_QMAPV4   },
+@@ -1683,6 +1708,14 @@
+              (ctx->action != MM_PORT_QMI_SETUP_DATA_FORMAT_ACTION_SET_MULTIPLEX)))
+             continue;
+ 
++        if ((combination->kernel_data_mode == MM_PORT_QMI_KERNEL_DATA_MODE_MUX_RMNET) &&
++            (g_strcmp0 (self->priv->net_driver, "ipa") == 0) &&
++            !ipa_supports_dap (self, combination->wda_dap)) {
++            mm_obj_dbg (self, "skipping aggregation protocol %s: not in ipa tx_offload",
++                        qmi_wda_data_aggregation_protocol_get_string (combination->wda_dap));
++            continue;
++        }
++
+         kernel_data_mode_str = mm_port_qmi_kernel_data_mode_build_string_from_mask (combination->kernel_data_mode);
+         mm_obj_dbg (self, "selected data format setup:");
+         mm_obj_dbg (self, "    kernel data mode: %s", kernel_data_mode_str);
