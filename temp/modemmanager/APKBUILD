@@ -22,7 +22,6 @@ depends_dev="libmm-glib=$pkgver-r$pkgrel"
 makedepends="
 	bash-completion-dev
 	dbus-dev
-	elogind-dev
 	gobject-introspection-dev
 	gtk-doc
 	libgudev-dev
@@ -66,7 +65,7 @@ build() {
 		-Dgtk_doc=false \
 		-Dpolkit=permissive \
 		-Dsystemd_journal=false \
-		-Dsystemd_suspend_resume=true \
+		-Dsystemd_suspend_resume=false \
 		-Dvapi=true \
 		. output
 	meson compile -C output
