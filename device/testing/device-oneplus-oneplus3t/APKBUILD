@@ -3,7 +3,7 @@ maintainer=""
 pkgname=device-oneplus-oneplus3t
 pkgdesc="OnePlus 3T"
 pkgver=6
-pkgrel=2
+pkgrel=3
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -12,6 +12,7 @@ subpackages="
 	$pkgname-nonfree-firmware:nonfree_firmware
 	$pkgname-nonfree-firmware-openrc:nonfree_firmware_openrc
 	$pkgname-nonfree-firmware-systemd:nonfree_firmware_systemd
+	$pkgname-networkmanager
 	$pkgname-kernel-s6e3fa3:kernel_s6e3fa3
 	$pkgname-kernel-s6e3fa5:kernel_s6e3fa5
 	$pkgname-phosh
@@ -35,6 +36,7 @@ source="
 	persist.mount
 	sns-reg.service
 	sns-reg.conf
+	90-phone9.conf
 	"
 
 build() {
@@ -61,6 +63,7 @@ package() {
 nonfree_firmware() {
 	pkgdesc="OnePlus 3T nonfree firmware (GPU, modem, sound, camera, sensors, WiFi, bluetooth)"
 	depends="
+		$pkgname-networkmanager
 		firmware-oneplus-oneplus3t
 		linux-firmware-ath10k
 		linux-firmware-qca
@@ -96,6 +99,21 @@ nonfree_firmware_systemd() {
 		"$subpkgdir"/lib/firmware/qcom/sensors/sns.reg-oneplus,oneplus3t
 }
 
+networkmanager() {
+	pkgdesc="OnePlus 3T mobile data through ModemManager and NetworkManager"
+	depends="
+		modemmanager
+		networkmanager
+		networkmanager-cli
+		networkmanager-wwan
+		"
+
+	# For ui=none images, which have no postmarketos-base-ui-networkmanager.
+	# The APN depends on the SIM, so no connection profile is packaged.
+	install -Dm644 "$srcdir"/90-phone9.conf \
+		-t "$subpkgdir"/usr/lib/NetworkManager/conf.d
+}
+
 kernel_s6e3fa3() {
 	pkgdesc="Samsung S6E3FA3 Panel. To find out which panel your device uses run cat /proc/cmdline in TWRP terminal"
 	depends="linux-postmarketos-qcom-msm8996"
@@ -126,4 +144,5 @@ c87ec170b7fcdbe37c27d389fe2aa8f9c25b76beeb02ea7f5958fe3daaeb6e55cfc4fc970c80571d
 b7214f14fdd981f2cbb4c01700bd364845fe42b8948a1519f09c0e33101ec66afde17387fcfa694c12823e2f8fda70f12561e5ef463ffa6189e8c688b8277a32  persist.mount
 084b7022ee308a29038c10a8efd92590f6cf217720f5dd593c92ebf5373fffff2ff88c03f9bd8d73406d7f555120c3a023d14786daa8340742518d6502fd402b  sns-reg.service
 3bae05168242000062c349a535a1b9a08614133df6e89b5316409bed76722e9c4816eef60b611290ac36fd33f6a915bb701b2dabf224dc1166da8c052583984e  sns-reg.conf
+aa63eb05415050fcf1a6481ccecf73f36e465029b0db07cfef40b59aa99eacd98bf4757da5972509b8158e525005ad4dce4d8930eae711a1ed32d5c5e52310f3  90-phone9.conf
 "
